@@ -654,6 +654,13 @@ public class ActionBarMenu extends LinearLayout {
         this.glassMode = glassMode;
     }
 
+    private Utilities.Callback<Integer> onMeasureItems;
+
+    /** Adjust the item widths after glass margins are applied, before the weighted title is measured. */
+    public void setOnMeasureItems(Utilities.Callback<Integer> listener) {
+        onMeasureItems = listener;
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (glassMode) {
@@ -668,6 +675,9 @@ public class ActionBarMenu extends LinearLayout {
                     }
                 }
             }
+        }
+        if (onMeasureItems != null && MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) {
+            onMeasureItems.run(MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight());
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
